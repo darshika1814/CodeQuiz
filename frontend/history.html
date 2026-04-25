@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeQuiz — My History</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .history-container { max-width: 740px; margin: 48px auto 80px; padding: 0 20px; }
+    .history-title { font-size: 1.5rem; font-weight: 700; color: var(--accent2); margin-bottom: 28px; text-align:center; }
+    .hist-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px 28px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      animation: slideIn 0.3s ease;
+    }
+    .hist-left { display: flex; align-items: center; gap: 16px; }
+    .hist-icon { font-size: 2rem; }
+    .hist-lang { font-weight: 600; color: var(--accent2); text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+    .hist-date { font-size: 0.78rem; color: #6a8faf; margin-top: 2px; }
+    .hist-score {
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-align: right;
+    }
+    .hist-pct { font-size: 0.78rem; color: #6a8faf; }
+    .hist-score.great { color: #22c55e; }
+    .hist-score.okay  { color: var(--accent2); }
+    .hist-score.low   { color: #f97316; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">CodeQuiz</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="history.html" class="active">My History</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="history-container">
+      <h2 class="history-title" id="histTitle">My Quiz History</h2>
+      <div id="historyList"><div class="spinner"></div></div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 CodeQuiz | Designed by Darshika Gupta</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const ICONS = {
+      python:'🐍', javascript:'🟨', java:'☕', c:'⚙️',
+      cpp:'🔷', html:'🌐', css:'🎨', sql:'🗃️', default:'💻'
+    };
+
+    async function init() {
+      const userId = localStorage.getItem('cq_user_id');
+      const name   = localStorage.getItem('cq_user_name') || 'You';
+      if (!userId) { window.location.href = 'index.html'; return; }
+
+      document.getElementById('histTitle').textContent = `${name}'s Quiz History`;
+
+      try {
+        const quizzes = await api.getUserHistory(parseInt(userId));
+        const list = document.getElementById('historyList');
+
+        if (!quizzes.length) {
+          list.innerHTML = `<div class="state-msg">
+            <h3>No quizzes yet</h3>
+            <p>Go back home and attempt a quiz!</p>
+            <br><a href="index.html" class="btn" style="margin-top:16px">Start a Quiz</a>
+          </div>`;
+          return;
+        }
+
+        list.innerHTML = quizzes.map(q => {
+          const icon  = ICONS[q.language?.toLowerCase()] || ICONS.default;
+          const cls   = q.percentage >= 75 ? 'great' : q.percentage >= 50 ? 'okay' : 'low';
+          const date  = q.created_at ? new Date(q.created_at).toLocaleDateString('en-IN', {
+            day:'numeric', month:'short', year:'numeric'
+          }) : '';
+          return `
+            <div class="hist-card">
+              <div class="hist-left">
+                <span class="hist-icon">${icon}</span>
+                <div>
+                  <div class="hist-lang">${q.language}</div>
+                  <div class="hist-date">${date}</div>
+                </div>
+              </div>
+              <div>
+                <div class="hist-score ${cls}">${q.score}/${q.total}</div>
+                <div class="hist-pct">${q.percentage}%</div>
+              </div>
+            </div>`;
+        }).join('');
+      } catch(e) {
+        document.getElementById('historyList').innerHTML =
+          `<div class="state-msg"><h3>Could not load history</h3><p>Make sure the server is running.</p></div>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

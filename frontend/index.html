@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeQuiz — Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+  <header>
+    <nav class="navbar">
+      <div class="logo">CodeQuiz</div>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="#">About</a></li>
+      </ul>
+    </nav>
+  </header>
+ 
+  <main>
+    <section class="hero">
+      <h1>Welcome to <span>CodeQuiz</span></h1>
+      <p class="tagline">Code. Learn. Compete. Repeat.</p>
+      <p>
+        Practice MCQ questions across programming languages. Test your knowledge
+        and level up your coding skills — one quiz at a time.
+      </p>
+    </section>
+ 
+    <p class="section-title">Choose a Language to Begin</p>
+    <div class="language-grid" id="languageGrid"></div>
+  </main>
+ 
+  <footer>
+    <p>&copy; 2025 CodeQuiz | Designed by Darshika Gupta</p>
+  </footer>
+ 
+  <div class="toast" id="toast"></div>
+ 
+  <script src="app.js"></script>
+  <script>
+    const ICONS = {
+      python:'🐍', javascript:'🟨', java:'☕', c:'⚙️',
+      cpp:'🔷', html:'🌐', css:'🎨', sql:'🗃️', default:'💻'
+    };
+ 
+    async function loadLanguages() {
+      const grid = document.getElementById('languageGrid');
+      grid.innerHTML = Array(6).fill(0).map(() =>
+        `<div class="lang-card loading" style="height:140px"></div>`
+      ).join('');
+ 
+      try {
+        const data = await api.getLanguages();
+        const langs = data.languages;
+ 
+        if (!langs.length) {
+          grid.innerHTML = `<div class="state-msg" style="grid-column:1/-1">
+            <h3>No languages yet</h3>
+            <p>Add questions via <a href="http://127.0.0.1:8000/docs" target="_blank" style="color:var(--accent2)">the API docs</a> to get started.</p>
+          </div>`;
+          return;
+        }
+ 
+        grid.innerHTML = langs.map(lang => {
+          const icon  = ICONS[lang.toLowerCase()] || ICONS.default;
+          const label = lang.charAt(0).toUpperCase() + lang.slice(1);
+          return `
+            <a class="lang-card" href="quiz.html?lang=${encodeURIComponent(lang)}">
+              <span class="lang-icon">${icon}</span>
+              <div class="lang-name">${label}</div>
+              <div class="lang-count">Click to start quiz</div>
+            </a>`;
+        }).join('');
+ 
+      } catch(e) {
+        grid.innerHTML = `<div class="state-msg" style="grid-column:1/-1">
+          <h3>Could not load languages</h3>
+          <p>Make sure your backend is running at <code>http://127.0.0.1:8000</code></p>
+        </div>`;
+      }
+    }
+ 
+    loadLanguages();
+  </script>
+</body>
+</html>
