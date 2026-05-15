@@ -1,5 +1,5 @@
 // ── API base URL ──────────────────────────────────────────
-const BASE = 'http://127.0.0.1:8000';
+const BASE = 'https://codequiz-7pfp.onrender.com';
  
 const api = {
  
