@@ -9,11 +9,11 @@ const api = {
     return res.json();
   },
  
-  async startQuiz(userId, language, numQuestions = 10) {
+  async startQuiz(language, numQuestions = 10) {
     const res = await fetch(`${BASE}/quiz/start`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: userId, language, num_questions: numQuestions })
+      body: JSON.stringify({language, num_questions: numQuestions })
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));

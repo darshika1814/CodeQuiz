@@ -22,30 +22,14 @@ class QuestionOut(BaseModel):
         from_attributes = True
 
 
-# ── User ──────────────────────────────────────────────────
-class UserCreate(BaseModel):
-    name: str
-
-
-class UserOut(BaseModel):
-    id: int
-    name: str
-    created_at: datetime
-
-    class Config:
-        from_attributes = True
-
-
 # ── Quiz ──────────────────────────────────────────────────
 class QuizCreate(BaseModel):
-    user_id: int
     language: str           # Start a quiz for a specific language
     num_questions: int = 10  # How many questions to serve (default 10)
 
 
 class QuizOut(BaseModel):
     id: int
-    user_id: int
     language: str
     questions: List[QuestionOut]  # The questions to answer
 
@@ -78,7 +62,6 @@ class AnswerResult(BaseModel):
 
 class QuizResult(BaseModel):
     quiz_id: int
-    user_id: int
     language: str
     score: int
     total: int

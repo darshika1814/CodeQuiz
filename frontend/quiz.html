@@ -70,9 +70,7 @@
     const params  = new URLSearchParams(location.search);
     const LANG    = params.get('lang');
     const NUM_Q   = 10;
-    // A fixed guest user — create once in your DB via /docs and put that id here
-    const GUEST_USER_ID = 1;
- 
+    
     let quizId     = null;
     let questions  = [];
     let userAnswers = {};
@@ -84,7 +82,7 @@
       document.title = `CodeQuiz — ${LANG.charAt(0).toUpperCase() + LANG.slice(1)}`;
  
       try {
-        const data = await api.startQuiz(GUEST_USER_ID, LANG, NUM_Q);
+        const data = await api.startQuiz(LANG, NUM_Q);
         quizId    = data.id;
         questions = data.questions;
         renderQuestions();

@@ -33,20 +33,6 @@ def get_available_languages(db: Session):
     return [r[0] for r in rows]
  
  
-# ── Users ─────────────────────────────────────────────────
- 
-def create_user(db: Session, user: schemas.UserCreate):
-    db_user = models.User(**user.dict())
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
-    return db_user
- 
- 
-def get_user(db: Session, user_id: int):
-    return db.query(models.User).filter(models.User.id == user_id).first()
- 
- 
 # ── Quiz ──────────────────────────────────────────────────
  
 def create_quiz(db: Session, quiz: schemas.QuizCreate):
@@ -54,7 +40,6 @@ def create_quiz(db: Session, quiz: schemas.QuizCreate):
     questions = get_random_questions(db, quiz.language, quiz.num_questions)
  
     db_quiz = models.Quiz(
-        user_id=quiz.user_id,
         language=quiz.language,
         total=len(questions),
     )
@@ -107,7 +92,6 @@ def submit_quiz(db: Session, submission: schemas.QuizSubmit):
  
     return {
         "quiz_id": quiz.id,
-        "user_id": quiz.user_id,
         "language": quiz.language,
         "score": score,
         "total": quiz.total,
@@ -141,18 +125,11 @@ def get_quiz_result(db: Session, quiz_id: int):
  
     return {
         "quiz_id": quiz.id,
-        "user_id": quiz.user_id,
         "language": quiz.language,
         "score": quiz.score,
         "total": quiz.total,
         "percentage": round((quiz.score / quiz.total) * 100, 1) if quiz.total else 0,
         "answers": answer_results,
     }
- 
- 
-def get_user_history(db: Session, user_id: int):
-    """Get all past quizzes for a user."""
-    return db.query(models.Quiz).filter(
-        models.Quiz.user_id == user_id
-    ).order_by(models.Quiz.created_at.desc()).all()
+
  

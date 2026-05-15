@@ -12,30 +12,16 @@ class QuestionBank(Base):
     options = Column(String(1000))   # JSON string: '["opt1","opt2","opt3","opt4"]'
     answer = Column(String(255))
     language = Column(String(100), index=True)  # e.g. "python", "javascript"
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-
-
-class User(Base):
-    __tablename__ = "users"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(100))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-
-    quizzes = relationship("Quiz", back_populates="user")
 
 
 class Quiz(Base):
     __tablename__ = "quiz"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"))
     language = Column(String(100))   # which language this quiz is for
     score = Column(Integer, default=0)
     total = Column(Integer, default=0)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    user = relationship("User", back_populates="quizzes")
     answers = relationship("QuizAnswer", back_populates="quiz")
 
 
