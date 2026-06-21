@@ -1,11 +1,11 @@
 -- Drop old tables first (order matters due to foreign keys)
-DROP TABLE IF EXISTS quiz_answers;
-DROP TABLE IF EXISTS quiz;
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS question_bank;
+-- DROP TABLE IF EXISTS quiz_answers;
+-- DROP TABLE IF EXISTS quiz;
+-- DROP TABLE IF EXISTS users;
+-- DROP TABLE IF EXISTS question_bank;
  
 -- Fresh create
-CREATE TABLE question_bank (
+CREATE TABLE IF NOT EXISTS question_bank (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     question    TEXT NOT NULL,
     options     VARCHAR(1000) NOT NULL,
@@ -14,14 +14,14 @@ CREATE TABLE question_bank (
     INDEX idx_language (language)
 );
  
-CREATE TABLE quiz (
+CREATE TABLE IF NOT EXISTS quiz (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     language    VARCHAR(100) NOT NULL,
     score       INT DEFAULT 0,
     total       INT DEFAULT 0
 );
  
-CREATE TABLE quiz_answers (
+CREATE TABLE IF NOT EXISTS quiz_answers (
     id           INT AUTO_INCREMENT PRIMARY KEY,
     quiz_id      INT NOT NULL,
     question_id  INT NOT NULL,

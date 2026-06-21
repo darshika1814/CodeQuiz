@@ -36,7 +36,7 @@ The platform provides an interactive quiz experience with score tracking functio
 
 * **Frontend:** Deployed on Netlify
 * **Backend:** Deployed on Render
-* **Database:** Hosted on Railway
+* **Database:** Hosted on freesqldatabase
 
 ---
 
